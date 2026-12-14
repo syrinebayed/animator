@@ -1,0 +1,25 @@
+I'm extending the animator to draw a DNA double helix, which requires curves the original shape language can't express. I'm adding a Wave shape, Wave(start, end, amplitude, turns, phase), that renders a parametric sine curve between two points, so two waves offset by 180 degrees form the helix strands. I'm also adding ColorLine and ColorWave variants, which take a hue from 0 to 359 and give users control over color rather than just letting the app decide. Since the interpreter only supports integers, I'm adding a sin_deg built-in that returns a scaled, rounded sine, which should make it possible to place the base pairs exactly where the strands would cross. To bring it all together, I'm creating a DNA Helix example where the shape slider sets how many base pairs the helix has and each rung is colored by its pairing, with A and T in one color and G and C in another. When it animates, both strands draw first and the rungs fill in one at a time, which I think kind of resembles a polymerase building the molecule in real time.
+
+Extension: a DNA double helix tool with curved, colored shapes.
+
+Agent Notes:
+New shapes. Draw functions can use three new shapes alongside Line:
+- Wave(start, end, amplitude, turns, phase) runs from start toward end like a
+  line, but bends sideways along a sine curve: amplitude * sin(phase + 360 *
+  turns * t) degrees, as t goes from 0 at start to 1 at end. turns is how many
+  full waves fit between the two points, and phase (in degrees) shifts the
+  curve along, so two waves 180 degrees apart mirror each other.
+- ColorLine(start, end, hue) is a Line drawn in a color, where hue is an Int
+  from 0 to 359 around the color wheel (0 red, 120 green, 240 blue).
+- ColorWave(start, end, amplitude, turns, phase, hue) is a colored Wave.
+Plain Line and Wave keep the app's default color.
+
+New built-in. sin_deg(angle, scale) returns round(scale * sin(angle degrees))
+as an Int, so a program can compute where a wave is at any point, for example
+to attach something to it.
+
+New example. "DNA Helix" draws two ColorWave strands 180 degrees apart, then
+adds base-pair rungs between them one at a time, each a pair of ColorLines that
+meet in the middle. A pairs with T and G pairs with C, and each base has its
+own color, so A-T and G-C rungs look different. The shape slider sets the
+number of base pairs, from 10 to 35, with about one turn per 8 pairs.

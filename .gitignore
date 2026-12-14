@@ -1,0 +1,22 @@
+# Private: Provenance typing logs and submission bundles
+.provenance/
+.provenance-manifest
+*-animator-bundle-*.zip
+
+# Local editor / server state
+.claude/
+.vscode/
+.server_logs/
+.DS_Store
+
+# Build output: keep only the compiled JavaScript that GitHub Pages serves
+build/*
+!build/dev/
+build/dev/*
+!build/dev/javascript/
+
+# Symlink into the local package cache; breaks Pages and leaks a local path
+build/dev/javascript/*/priv
+
+# Compiler cache: not served, and embeds absolute local paths
+build/dev/javascript/*/_gleam_artefacts/
