@@ -161,7 +161,7 @@ export const public_url = "https://syrinebayed.github.io/animator/";
 /**
  * Set to True if you would like your app's URL included in the course gallery.
  */
-export const include_app_in_gallery = false;
+export const include_app_in_gallery = true;
 
 /**
  * A link to your video from Problem 14, which anyone with the link can watch.
@@ -707,10 +707,10 @@ export function main() {
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 12153,
-        end: 12202,
-        pattern_start: 12164,
-        pattern_end: 12169
+        start: 12152,
+        end: 12201,
+        pattern_start: 12163,
+        pattern_end: 12168
       }
     )
   }
