@@ -84,6 +84,8 @@ pub type Msg {
   SelectDrawing(String)
   SetShape(Int)
   SetSpeed(Float)
+  // Play the current drawing again from its start, without re-evaluating it.
+  Replay
 
   // Layout controls
   ToggleCode
@@ -207,13 +209,26 @@ pub fn update(model: Model, msg: Msg) -> #(Model, Effect(Msg)) {
       }
 
     // Keeps the clock, so a finished drawing reshapes live while dragging.
-    SetShape(shape) -> redraw(Model(..model, shape:))
+    // A new shape value is a new drawing, so show it from the start.
+    SetShape(shape) -> {
+      let #(model, redrawn) = redraw(Model(..model, shape:))
+      #(model, effect.batch([redrawn, replay_effect()]))
+    }
 
     SetSpeed(speed) -> #(
       Model(..model, speed:),
       effect.from(fn(_) { render.set_speed(speed) }),
     )
+
+    // The canvas keeps the paths it was last given, so rewinding its clock
+    // replays them: draw never runs again.
+    Replay -> #(model, replay_effect())
   }
+}
+
+// Rewind the animation to its start, where the canvas is empty.
+fn replay_effect() -> Effect(Msg) {
+  effect.from(fn(_) { render.reset_clock() })
 }
 
 // Run the model's draw function at its shape value and show the result on the
@@ -278,7 +293,20 @@ fn view_controls(model: Model) -> Element(Msg) {
       float.to_string(model.speed),
       fn(s) { SetSpeed(parse_number(s) |> result.unwrap(model.speed)) },
     ),
+    view_replay_button(),
   ])
+}
+
+fn view_replay_button() -> Element(Msg) {
+  html.button(
+    [
+      attr.class("icon-btn"),
+      attr.attribute("data-test-id", "replay-button"),
+      attr.attribute("title", "Play this drawing again from the start"),
+      event.on_click(Replay),
+    ],
+    [html.text("↻ Replay")],
+  )
 }
 
 fn view_drawing_select(model: Model) -> Element(Msg) {

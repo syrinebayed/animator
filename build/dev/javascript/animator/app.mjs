@@ -139,6 +139,11 @@ export const Msg$SetSpeed = ($0) => new SetSpeed($0);
 export const Msg$isSetSpeed = (value) => value instanceof SetSpeed;
 export const Msg$SetSpeed$0 = (value) => value[0];
 
+export class Replay extends $CustomType {}
+export const Msg$Replay$const = new Replay();
+export const Msg$Replay = () => Msg$Replay$const;
+export const Msg$isReplay = (value) => value instanceof Replay;
+
 export class ToggleCode extends $CustomType {}
 export const Msg$ToggleCode$const = new ToggleCode();
 export const Msg$ToggleCode = () => Msg$ToggleCode$const;
@@ -229,6 +234,10 @@ function run_source(shape_slider, source) {
   } else {
     return $;
   }
+}
+
+function replay_effect() {
+  return $effect.from((_) => { return $render.reset_clock(); });
 }
 
 function set_drawing(paths) {
@@ -409,7 +418,7 @@ export function update(loop$model, loop$msg) {
       }
     } else if (msg instanceof SetShape) {
       let shape = msg[0];
-      return redraw(
+      let $ = redraw(
         new Model(
           model.source,
           model.code_open,
@@ -421,6 +430,14 @@ export function update(loop$model, loop$msg) {
           model.menu_resets,
         ),
       );
+      let model$1 = $[0];
+      let redrawn = $[1];
+      return [
+        model$1,
+        $effect.batch(
+          listPrepend(redrawn, listPrepend(replay_effect(), $List$Empty$const)),
+        ),
+      ];
     } else if (msg instanceof SetSpeed) {
       let speed = msg[0];
       return [
@@ -436,6 +453,8 @@ export function update(loop$model, loop$msg) {
         ),
         $effect.from((_) => { return $render.set_speed(speed); }),
       ];
+    } else if (msg instanceof Replay) {
+      return [model, replay_effect()];
     } else {
       return [
         new Model(
@@ -452,6 +471,22 @@ export function update(loop$model, loop$msg) {
       ];
     }
   }
+}
+
+function view_replay_button() {
+  return $html.button(
+    listPrepend(
+      $attr.class$("icon-btn"),
+      listPrepend(
+        $attr.attribute("data-test-id", "replay-button"),
+        listPrepend(
+          $attr.attribute("title", "Play this drawing again from the start"),
+          listPrepend($event.on_click(Msg$Replay$const), $List$Empty$const),
+        ),
+      ),
+    ),
+    listPrepend($html.text("↻ Replay"), $List$Empty$const),
+  );
 }
 
 function parse_number(s) {
@@ -609,7 +644,7 @@ function view_controls(model) {
               );
             },
           ),
-          $List$Empty$const,
+          listPrepend(view_replay_button(), $List$Empty$const),
         ),
       ),
     ),
@@ -702,15 +737,15 @@ export function main() {
       "let_assert",
       FILEPATH,
       "app",
-      374,
+      402,
       "main",
       "Pattern match failed, no pattern matched the value.",
       {
         value: $,
-        start: 12152,
-        end: 12201,
-        pattern_start: 12163,
-        pattern_end: 12168
+        start: 13037,
+        end: 13086,
+        pattern_start: 13048,
+        pattern_end: 13053
       }
     )
   }
